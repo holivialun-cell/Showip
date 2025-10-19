@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Show My IP</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Roboto, Arial; display:flex; align-items:center; justify-content:center; height:100vh; margin:0; background:#f6f8fa; }
+    .card { background:#fff; padding:24px; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,0.08); text-align:center; width:320px; }
+    .ip { font-size:1.6rem; font-weight:700; margin:12px 0; }
+    .meta { font-size:0.9rem; color:#555; }
+    button { margin-top:12px; padding:8px 14px; border-radius:8px; border:1px solid #ddd; background:#fff; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div>Visitor public IP address</div>
+    <div id="ip" class="ip">loading…</div>
+    <div id="info" class="meta"></div>
+    <button id="refresh">Refresh</button>
+  </div>
+
+  <script>
+    async function fetchIP() {
+      const ipEl = document.getElementById('ip');
+      const info = document.getElementById('info');
+      ipEl.textContent = 'loading…';
+      info.textContent = '';
+
+      try {
+        // Using ipify public API (no API key needed for basic usage)
+        const res = await fetch('https://api.ipify.org?format=json');
+        if (!res.ok) throw new Error('Network response not ok');
+        const data = await res.json();
+        ipEl.textContent = data.ip || 'Unknown';
+        info.textContent = 'This is your public/external IP (may be the IP of your router / ISP).';
+      } catch (err) {
+        ipEl.textContent = 'Unable to fetch IP';
+        info.textContent = 'Error: ' + err.message;
+      }
+    }
+
+    document.getElementById('refresh').addEventListener('click', fetchIP);
+    fetchIP();
+  </script>
+</body>
+</html>
